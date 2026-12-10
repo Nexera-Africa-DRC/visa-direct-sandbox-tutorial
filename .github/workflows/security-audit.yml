@@ -1,0 +1,23 @@
+# Caller du reusable workflow Nexera security-audit (central repo).
+# Gère : audit après push + PR + cron mensuel + manual dispatch.
+# Les 3 secrets org (NEXERA_AUDIT_TOKEN + NEXERA_AUDIT_APP_CLIENT_ID + NEXERA_AUDIT_APP_PRIVATE_KEY)
+# sont passés via `secrets: inherit`. Le gate échoue sur Critical/High.
+name: security-audit
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  schedule:
+    - cron: "0 3 28-31 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    uses: Nexera-Africa-DRC/security-audit/.github/workflows/security-audit.yml@v1
+    with:
+      fail-on: high
+      audit-ref: v1
+    secrets: inherit
